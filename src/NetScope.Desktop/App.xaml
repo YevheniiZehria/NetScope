@@ -1,0 +1,26 @@
+<Application x:Class="NetScope.Desktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:vm="clr-namespace:NetScope.Desktop.ViewModels"
+             xmlns:v="clr-namespace:NetScope.Desktop.Views"
+             xmlns:c="clr-namespace:NetScope.Desktop.Converters"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <materialDesign:BundledTheme BaseTheme="Dark" PrimaryColor="Teal" SecondaryColor="Cyan" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign3.Defaults.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <c:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis" />
+            <c:CheckStatusToBrushConverter x:Key="StatusBrush" />
+            <c:CheckStatusToIconConverter x:Key="StatusIcon" />
+            <c:NullToVisibilityConverter x:Key="NullToVis" />
+
+            <DataTemplate DataType="{x:Type vm:OverviewViewModel}"><v:OverviewView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ComingSoonViewModel}"><v:ComingSoonView /></DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetScope.Domain\NetScope.Domain.csproj" />
+    <ProjectReference Include="..\NetScope.Application\NetScope.Application.csproj" />
+    <ProjectReference Include="..\NetScope.Infrastructure\NetScope.Infrastructure.csproj" />
+    <ProjectReference Include="..\NetScope.PacketCapture\NetScope.PacketCapture.csproj" />
+    <ProjectReference Include="..\NetScope.Protocols\NetScope.Protocols.csproj" />
+    <ProjectReference Include="..\NetScope.DeviceDiscovery\NetScope.DeviceDiscovery.csproj" />
+    <ProjectReference Include="..\NetScope.Analytics\NetScope.Analytics.csproj" />
+    <ProjectReference Include="..\NetScope.Security\NetScope.Security.csproj" />
+    <ProjectReference Include="..\NetScope.Persistence\NetScope.Persistence.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.2.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="8.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+</Project>

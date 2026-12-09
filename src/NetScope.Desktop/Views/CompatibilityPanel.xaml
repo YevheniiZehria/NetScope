@@ -1,0 +1,41 @@
+<UserControl x:Class="NetScope.Desktop.Views.CompatibilityPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <!-- DataContext: CompatibilityViewModel -->
+    <materialDesign:Card Padding="16">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Copy report" Command="{Binding CopyReportCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" />
+                    <Button Content="Re-run check" Command="{Binding RunCommand}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="System compatibility" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Opacity="0.8" />
+                </StackPanel>
+            </DockPanel>
+            <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Margin="0,8" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" />
+            <ItemsControl ItemsSource="{Binding Checks}" Margin="0,10,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Expander Margin="0,2" Padding="34,0,8,8" AutomationProperties.Name="{Binding Name}">
+                            <Expander.Header>
+                                <DockPanel>
+                                    <materialDesign:PackIcon Kind="{Binding Status, Converter={StaticResource StatusIcon}}" Foreground="{Binding Status, Converter={StaticResource StatusBrush}}" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                    <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" — " /><Run Text="{Binding Detail, Mode=OneWay}" /></TextBlock>
+                                </DockPanel>
+                            </Expander.Header>
+                            <StackPanel>
+                                <TextBlock TextWrapping="Wrap" Visibility="{Binding Why, Converter={StaticResource NullToVis}}"><Run Text="Why: " FontWeight="SemiBold" /><Run Text="{Binding Why, Mode=OneWay}" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap" Visibility="{Binding Requirement, Converter={StaticResource NullToVis}}"><Run Text="What you need: " FontWeight="SemiBold" /><Run Text="{Binding Requirement, Mode=OneWay}" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap" Visibility="{Binding Alternative, Converter={StaticResource NullToVis}}"><Run Text="Alternative: " FontWeight="SemiBold" /><Run Text="{Binding Alternative, Mode=OneWay}" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap" Visibility="{Binding Inaccessible, Converter={StaticResource NullToVis}}"><Run Text="Will remain invisible: " FontWeight="SemiBold" /><Run Text="{Binding Inaccessible, Mode=OneWay}" /></TextBlock>
+                            </StackPanel>
+                        </Expander>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+    </materialDesign:Card>
+</UserControl>

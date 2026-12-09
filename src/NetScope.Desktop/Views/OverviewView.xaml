@@ -1,0 +1,64 @@
+<UserControl x:Class="NetScope.Desktop.Views.OverviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:v="clr-namespace:NetScope.Desktop.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <materialDesign:Card Padding="16" Margin="0,0,0,12">
+                <DockPanel>
+                    <materialDesign:PackIcon Kind="LanConnect" Width="32" Height="32" Margin="0,0,14,0" VerticalAlignment="Center" Foreground="{DynamicResource MaterialDesign.Brush.Primary}" />
+                    <Button DockPanel.Dock="Right" Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Your connection" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding ConnectionSummary}" TextWrapping="Wrap" Opacity="0.85" />
+                    </StackPanel>
+                </DockPanel>
+            </materialDesign:Card>
+
+            <!-- Adapters: simple cards vs expert table -->
+            <materialDesign:Card Padding="16" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Network adapters" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="Choose the adapter NetScope will capture on. The one connected to your router is selected automatically." Opacity="0.75" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                    <ListBox ItemsSource="{Binding Adapters}" SelectedItem="{Binding SelectedAdapter}" AutomationProperties.Name="Network adapters"
+                             Visibility="{Binding DataContext.IsExpert, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBoolToVis}}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="4">
+                                    <materialDesign:PackIcon x:Name="Ic" Kind="Ethernet" Width="26" Height="26" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                    <StackPanel>
+                                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding StatusText, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Text="{Binding Description}" Opacity="0.7" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsWireless}" Value="True"><Setter TargetName="Ic" Property="Kind" Value="Wifi" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsUp}" Value="False"><Setter TargetName="Ic" Property="Opacity" Value="0.4" /></DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <DataGrid ItemsSource="{Binding Adapters}" SelectedItem="{Binding SelectedAdapter}" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserReorderColumns="True" CanUserResizeColumns="True" HeadersVisibility="Column" materialDesign:DataGridAssist.CellPadding="8,4"
+                              AutomationProperties.Name="Network adapters (technical)"
+                              Visibility="{Binding DataContext.IsExpert, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" />
+                            <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+                            <DataGridTextColumn Header="Type" Binding="{Binding Type}" />
+                            <DataGridTextColumn Header="MAC" Binding="{Binding MacAddress}" FontFamily="Consolas" />
+                            <DataGridTextColumn Header="Addresses" Binding="{Binding IpSummary}" FontFamily="Consolas" Width="2*" />
+                            <DataGridTextColumn Header="Status" Binding="{Binding StatusText}" />
+                            <DataGridTextColumn Header="Speed (bit/s)" Binding="{Binding SpeedBitsPerSecond, StringFormat=N0}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </materialDesign:Card>
+
+            <v:CompatibilityPanel DataContext="{Binding Compatibility}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
