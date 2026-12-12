@@ -39,6 +39,8 @@ public interface IPacketPipeline
     /// <summary>Non-blocking; when the channel is full the oldest pending frame is dropped.</summary>
     void Post(RawFrame frame);
     long Processed { get; }
+    /// <summary>Frames waiting to be decoded.</summary>
+    int Pending { get; }
     long Dropped { get; }
     void AddObserver(IPacketObserver observer);
     /// <summary>Clears the store and all observers and restarts numbering at 1.</summary>
@@ -49,8 +51,9 @@ public interface IPacketPipeline
 
 public interface ICaptureProviderFactory
 {
-    /// <summary>Picks the best available live provider: Npcap, then raw sockets (admin), then the connection-table monitor.</summary>
-    ICaptureProvider CreateLive(NetworkAdapterInfo adapter, CompatibilityReport? report);
+    /// <summary>Live providers in order of preference: Npcap, then raw sockets (admin only), then the connection-table monitor.
+    /// The caller tries each until one starts.</summary>
+    IEnumerable<ICaptureProvider> CreateLiveCandidates(NetworkAdapterInfo adapter, CompatibilityReport? report);
     ICaptureProvider CreateFileReplay(string path);
 }
 
