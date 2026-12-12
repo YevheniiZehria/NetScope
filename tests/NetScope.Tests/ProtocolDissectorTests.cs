@@ -249,3 +249,33 @@ public class ProtocolDissectorTests
         }
     }
 }
+
+public class DisplayFilterTests
+{
+    private static readonly PacketDecoder Decoder = new();
+    private static readonly PacketRecord Dns = Decoder.Decode(PacketBuilder.Frame(PacketBuilder.Ethernet(PacketBuilder.MacB, PacketBuilder.MacA, 0x0800,
+        PacketBuilder.Ipv4("10.0.0.2", "1.1.1.1", 17, PacketBuilder.Udp(5000, 53, PacketBuilder.Dns(1, false, "example.com", DnsTypes.A))))), 1);
+    private static readonly PacketRecord Syn = Decoder.Decode(PacketBuilder.Frame(PacketBuilder.Ethernet(PacketBuilder.MacB, PacketBuilder.MacA, 0x0800,
+        PacketBuilder.Ipv4("10.0.0.2", "93.184.216.34", 6, PacketBuilder.Tcp(5000, 443, 0x02)))), 2);
+
+    [Theory]
+    [InlineData("", true, true)]
+    [InlineData("dns", true, false)]
+    [InlineData("tcp", false, true)]
+    [InlineData("!tcp", true, false)]
+    [InlineData("not dns", false, true)]
+    [InlineData("port:443", false, true)]
+    [InlineData("53", true, false)]
+    [InlineData("ip:1.1.1.1", true, false)]
+    [InlineData("10.0.0.2", true, true)]
+    [InlineData("dst:93.184.216.34 and syn", false, true)]
+    [InlineData("example.com", true, false)]
+    [InlineData("mac:aa:bb:cc:00:00:01", true, true)]
+    [InlineData("10.0.0.", true, true)]
+    public void Filter_matches(string expr, bool dns, bool syn)
+    {
+        var f = new DisplayFilter(expr);
+        Assert.Equal(dns, f.Matches(Dns));
+        Assert.Equal(syn, f.Matches(Syn));
+    }
+}

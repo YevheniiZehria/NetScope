@@ -235,6 +235,17 @@ public class AnalyticsTests
     private static readonly PacketDecoder Decoder = new();
 
     [Fact]
+    public void Names_ipsec_and_igmp()
+    {
+        var esp = Decoder.Decode(Frame(Ethernet(MacA, MacB, 0x0800, Ipv4("192.168.1.10", "80.96.122.118", 17, Udp(4500, 4500, new byte[64]))), DateTime.UtcNow), 1);
+        Assert.Equal("IPsec", TrafficAnalyticsEngine.ApplicationName(esp));
+        var igmp = Decoder.Decode(Frame(Ethernet(MacA, MacB, 0x0800, Ipv4("192.168.1.10", "224.0.0.22", 2, new byte[8])), DateTime.UtcNow), 2);
+        Assert.Equal("IGMP", TrafficAnalyticsEngine.TransportName(igmp));
+        var unknown = Decoder.Decode(Frame(Ethernet(MacA, MacB, 0x0800, Ipv4("192.168.1.10", "10.0.0.1", 17, Udp(40000, 40001, new byte[8]))), DateTime.UtcNow), 3);
+        Assert.Equal("Other", TrafficAnalyticsEngine.ApplicationName(unknown));
+    }
+
+    [Fact]
     public void Buckets_direction_protocols_and_talkers()
     {
         using var a = new TrafficAnalyticsEngine(startTimer: false);

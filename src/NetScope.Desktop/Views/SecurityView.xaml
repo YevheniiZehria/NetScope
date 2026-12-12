@@ -1,0 +1,96 @@
+<UserControl x:Class="NetScope.Desktop.Views.SecurityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ctl="clr-namespace:NetScope.Desktop.Controls"
+             x:Name="Root">
+    <DockPanel>
+        <materialDesign:Card DockPanel.Dock="Top" Padding="12,8" Margin="0,0,0,8">
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Minimum severity" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <ComboBox ItemsSource="{Binding Severities}" SelectedItem="{Binding MinSeverity}" Width="120" Margin="0,0,12,0" />
+                        <CheckBox Content="Show acknowledged" IsChecked="{Binding ShowAcknowledged}" Margin="0,0,12,0" />
+                        <Button Content="Acknowledge all" Command="{Binding AcknowledgeAllCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,6,0" />
+                        <Button Content="Export…" Command="{Binding ExportCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" />
+                    </StackPanel>
+                    <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=250}" Style="{StaticResource MaterialDesignOutlinedTextBox}" Padding="8,4"
+                             materialDesign:HintAssist.Hint="Search alerts" materialDesign:TextFieldAssist.HasClearButton="True" Margin="0,0,12,0" />
+                </DockPanel>
+                <TextBlock Text="{Binding CountsText}" Style="{StaticResource Hint}" Margin="0,8,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </materialDesign:Card>
+
+        <materialDesign:Card DockPanel.Dock="Right" Width="360" Margin="8,0,0,0" Padding="14">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Alert details" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Select an alert to see the details and evidence." Style="{StaticResource Hint}" TextWrapping="Wrap"
+                               Visibility="{Binding Selected, Converter={StaticResource NullToVis}, ConverterParameter=inverse}" />
+                    <StackPanel Visibility="{Binding Selected, Converter={StaticResource NullToVis}}">
+                        <Border Background="{Binding Selected.Severity, Converter={StaticResource SeverityBrush}}" CornerRadius="4" Padding="8,2" HorizontalAlignment="Left">
+                            <TextBlock Text="{Binding Selected.SeverityText}" Foreground="White" FontWeight="SemiBold" />
+                        </Border>
+                        <TextBlock Text="{Binding Selected.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding Selected.Timestamp, StringFormat=G}" Style="{StaticResource Hint}" />
+                        <TextBlock Text="{Binding Selected.Description}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <TextBlock Margin="0,8,0,0" Style="{StaticResource Mono}" TextWrapping="Wrap">
+                            <Run Text="Source: " /><Run Text="{Binding Selected.SourceIp, Mode=OneWay, TargetNullValue=—}" />
+                            <Run Text="  " /><Run Text="{Binding Selected.SourceMac, Mode=OneWay}" />
+                            <LineBreak /><Run Text="Rule: " /><Run Text="{Binding Selected.RuleId, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="Evidence packets" FontWeight="SemiBold" Margin="0,12,0,4"
+                                   Visibility="{Binding Selected.EvidencePackets.Count, Converter={StaticResource CountToVis}}" />
+                        <ItemsControl ItemsSource="{Binding Selected.EvidencePackets}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding StringFormat=#{0}}" Command="{Binding DataContext.OpenEvidenceCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                            Style="{StaticResource MaterialDesignFlatButton}" Padding="6,0" Height="26" ToolTip="Show this packet in Packets" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="Acknowledge" Command="{Binding AcknowledgeCommand}" Margin="0,0,6,0" />
+                            <Button Content="Dismiss" Command="{Binding DismissCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </materialDesign:Card>
+
+        <materialDesign:Card Padding="2">
+            <DataGrid ItemsSource="{Binding AlertsView}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                      SelectionMode="Single" materialDesign:DataGridAssist.CellPadding="6,3" AutomationProperties.Name="Security alerts">
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAcknowledged}" Value="True">
+                                <Setter Property="Opacity" Value="0.55" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Severity" Width="95" SortMemberPath="Severity">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="10" Height="10" Fill="{Binding Severity, Converter={StaticResource SeverityBrush}}" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding SeverityText}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Time" Binding="{Binding Timestamp, StringFormat=G}" Width="150" />
+                    <DataGridTextColumn Header="Alert" Binding="{Binding Title}" Width="*" />
+                    <DataGridTextColumn Header="Source" Binding="{Binding SourceIp}" Width="130" FontFamily="Consolas" />
+                    <DataGridCheckBoxColumn Header="Ack" Binding="{Binding IsAcknowledged, Mode=OneWay}" Width="50" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </materialDesign:Card>
+    </DockPanel>
+</UserControl>

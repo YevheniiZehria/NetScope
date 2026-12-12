@@ -1,0 +1,81 @@
+<UserControl x:Class="NetScope.Desktop.Views.ConnectionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ctl="clr-namespace:NetScope.Desktop.Controls">
+    <DockPanel>
+        <materialDesign:Card DockPanel.Dock="Top" Padding="12,8" Margin="0,0,0,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox Content="Listening sockets" IsChecked="{Binding ShowListening}" Margin="0,0,12,0" />
+                    <CheckBox Content="UDP" IsChecked="{Binding ShowUdp}" Margin="0,0,12,0" />
+                    <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,6,0" />
+                    <Button Content="Export…" Command="{Binding ExportCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" />
+                </StackPanel>
+                <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged, Delay=250}" Style="{StaticResource MaterialDesignOutlinedTextBox}" Padding="8,4"
+                         materialDesign:HintAssist.Hint="Filter by process, address, port or state" materialDesign:TextFieldAssist.HasClearButton="True" Margin="0,0,12,0" />
+            </DockPanel>
+        </materialDesign:Card>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusText}" Style="{StaticResource Hint}" Margin="4,6,0,0" />
+
+        <materialDesign:Card DockPanel.Dock="Right" Width="330" Margin="8,0,0,0" Padding="14">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Selected connection" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Select a row to see details." Style="{StaticResource Hint}" TextWrapping="Wrap"
+                               Visibility="{Binding Selected, Converter={StaticResource NullToVis}, ConverterParameter=inverse}" />
+                    <StackPanel Visibility="{Binding Selected, Converter={StaticResource NullToVis}}">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Image Width="24" Height="24" Source="{Binding Selected.Connection.ProcessPath, Converter={StaticResource ProcessIcon}}" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding Selected.Connection.ProcessName}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Selected.Connection.ProcessPath, TargetNullValue=Path unavailable (access denied)}" TextWrapping="Wrap" Style="{StaticResource Hint}" />
+                        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Style="{StaticResource Mono}">
+                            <Run Text="{Binding Selected.Connection.Protocol, Mode=OneWay}" /> <Run Text="{Binding Selected.Connection.LocalEndpoint, Mode=OneWay}" />
+                            <LineBreak /><Run Text="→ " /><Run Text="{Binding Selected.Connection.RemoteEndpoint, Mode=OneWay}" />
+                            <LineBreak /><Run Text="{Binding Selected.Connection.StateText, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding Selected.RemoteName, StringFormat=Name: {0}}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="Look up owner (RDAP)" Command="{Binding WhoisCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,6,0"
+                                    ToolTip="Sends the remote IP address to rdap.org to find the registered owner." />
+                            <Button Content="Close" Command="{Binding CloseConnectionCommand}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    IsEnabled="{Binding IsAdmin}" ToolTip="Terminate this TCP connection (requires administrator rights)." />
+                        </StackPanel>
+                        <TextBlock Text="Closing connections requires running NetScope as administrator." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Visibility="{Binding IsAdmin, Converter={StaticResource InverseBoolToVis}}" />
+                        <ProgressBar IsIndeterminate="True" Margin="0,10,0,0" Visibility="{Binding IsLookingUp, Converter={StaticResource BoolToVis}}" />
+                        <TextBox Text="{Binding WhoisText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" Margin="0,10,0,0" BorderThickness="0" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </materialDesign:Card>
+
+        <materialDesign:Card Padding="2">
+            <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                      SelectionMode="Single" EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling" materialDesign:DataGridAssist.CellPadding="6,2"
+                      FontSize="12.5" AutomationProperties.Name="Active connections">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Process" Width="190" SortMemberPath="Connection.ProcessName">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Width="16" Height="16" Margin="0,0,6,0" Source="{Binding Connection.ProcessPath, Converter={StaticResource ProcessIcon}}" />
+                                    <TextBlock Text="{Binding Connection.ProcessName}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="PID" Binding="{Binding Connection.ProcessId}" Width="60" />
+                    <DataGridTextColumn Header="Proto" Binding="{Binding Connection.Protocol}" Width="55" />
+                    <DataGridTextColumn Header="Local" Binding="{Binding Connection.LocalEndpoint}" Width="170" FontFamily="Consolas" />
+                    <DataGridTextColumn Header="Remote" Binding="{Binding Connection.RemoteEndpoint}" Width="190" FontFamily="Consolas" />
+                    <DataGridTextColumn Header="Name" Binding="{Binding RemoteName}" Width="*" />
+                    <DataGridTextColumn Header="State" Binding="{Binding Connection.StateText}" Width="105" />
+                    <DataGridTextColumn Header="Sent" Binding="{Binding BytesSent, Converter={StaticResource Bytes}}" SortMemberPath="BytesSent" Width="80" />
+                    <DataGridTextColumn Header="Received" Binding="{Binding BytesReceived, Converter={StaticResource Bytes}}" SortMemberPath="BytesReceived" Width="80" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </materialDesign:Card>
+    </DockPanel>
+</UserControl>

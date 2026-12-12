@@ -6,7 +6,7 @@ using NetScope.Domain;
 namespace NetScope.PacketCapture;
 
 /// <summary>Owns the active provider: picks the best one with fallback, feeds frames to the pipeline, records sessions and files.</summary>
-public sealed class CaptureService : ICaptureService, IAsyncDisposable
+public sealed class CaptureService : ICaptureService, IAsyncDisposable, IDisposable
 {
     private readonly ICaptureProviderFactory _factory;
     private readonly IPacketPipeline _pipeline;
@@ -188,5 +188,13 @@ public sealed class CaptureService : ICaptureService, IAsyncDisposable
     {
         await StopAsync().ConfigureAwait(false);
         _gate.Dispose();
+    }
+
+    /// <summary>Synchronous stop for container disposal at shutdown (all awaits use ConfigureAwait(false)).</summary>
+    public void Dispose()
+    {
+        if (!_gate.Wait(TimeSpan.FromSeconds(5))) return;
+        try { StopCoreAsync().GetAwaiter().GetResult(); }
+        finally { _gate.Release(); }
     }
 }

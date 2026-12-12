@@ -13,50 +13,90 @@ public sealed partial class MainViewModel : ObservableObject
 {
     private readonly ISettingsStore _settings;
     private readonly ThemeService _theme;
+    private readonly NavItem _packetsNav;
+    private readonly PacketsViewModel _packets;
 
-    public MainViewModel(ISettingsStore settings, ThemeService theme, OverviewViewModel overview, SettingsViewModel settingsPage, CompatibilityViewModel compat, DevicesViewModel devices)
+    public MainViewModel(ISettingsStore settings, ThemeService theme, CompatibilityViewModel compat, CaptureControlViewModel capture,
+        OverviewViewModel overview, DevicesViewModel devices, PacketsViewModel packets, ConnectionsViewModel connections,
+        AnalyticsViewModel analytics, SecurityViewModel security, SettingsViewModel settingsPage)
     {
         _settings = settings;
         _theme = theme;
+        _packets = packets;
         Compatibility = compat;
+        Capture = capture;
         _isExpert = settings.Current.Mode == UiMode.Expert;
         _isDark = settings.Current.Theme == AppTheme.Dark;
+        _packetsNav = new("Live Packets", PackIconKind.FormatListBulleted, packets);
 
         NavItems =
         [
             new("Overview", PackIconKind.ViewDashboard, overview),
-            new("Devices", PackIconKind.Devices, devices),
-            new("Live Packets", PackIconKind.FormatListBulleted, new ComingSoonViewModel("Live Packets", 3, "A live, filterable table of captured packets with a protocol tree and hex view.")),
-            new("Connections", PackIconKind.TransitConnectionVariant, new ComingSoonViewModel("Connections", 5, "Active conversations between devices and remote servers, and whether they are encrypted.")),
-            new("Traffic Analytics", PackIconKind.ChartLine, new ComingSoonViewModel("Traffic Analytics", 5, "Bandwidth over time, upload vs download, protocol mix and top talkers.")),
-            new("Network Topology", PackIconKind.Graph, new ComingSoonViewModel("Network Topology", 9, "A map of your router, this computer and discovered devices, drawn only from observed traffic.")),
-            new("Wi-Fi Analysis", PackIconKind.Wifi, new ComingSoonViewModel("Wi-Fi Analysis", 7, "802.11 frames, access points and signal levels — requires a monitor-mode capable adapter.")),
-            new("Security Alerts", PackIconKind.ShieldAlert, new ComingSoonViewModel("Security Alerts", 9, "Explained alerts for new devices, duplicate IPs, traffic spikes and unusual activity.")),
-            new("Capture Sessions", PackIconKind.History, new ComingSoonViewModel("Capture Sessions", 10, "History of past capture sessions with their scope and statistics.")),
-            new("PCAP Explorer", PackIconKind.FolderOpen, new ComingSoonViewModel("PCAP Explorer", 3, "Open and analyse saved PCAP / PCAPNG files.")),
+            new("Devices & Map", PackIconKind.Devices, devices),
+            _packetsNav,
+            new("Connections", PackIconKind.TransitConnectionVariant, connections),
+            new("Traffic Analytics", PackIconKind.ChartLine, analytics),
+            new("Security Alerts", PackIconKind.ShieldAlert, security),
             new("Settings", PackIconKind.Cog, settingsPage),
         ];
         _selectedNav = NavItems[0];
+        security.EvidenceRequested += (_, n) => ShowPacket(n);
+        capture.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(CaptureControlViewModel.Visibility) or nameof(CaptureControlViewModel.Limitations)) RaiseCoverage();
+        };
+        compat.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(CompatibilityViewModel.Report)) return;
+            capture.RefreshReadiness();
+            RaiseCoverage();
+        };
+        settings.Changed += (_, _) =>
+        {
+            if (IsDark != (settings.Current.Theme == AppTheme.Dark)) IsDark = settings.Current.Theme == AppTheme.Dark;
+        };
+        UpdateActive(null, _selectedNav);
     }
 
     public ObservableCollection<NavItem> NavItems { get; }
     public CompatibilityViewModel Compatibility { get; }
+    public CaptureControlViewModel Capture { get; }
 
     [ObservableProperty] private NavItem _selectedNav;
     [ObservableProperty] private bool _isExpert;
     [ObservableProperty] private bool _isDark;
+    [ObservableProperty] private string? _notice;
 
-    // Phase 1: no capture provider is active yet, so visibility is honestly "None".
-    [ObservableProperty] private VisibilityLevel _visibility = VisibilityLevel.None;
+    public VisibilityLevel Visibility => Capture.Visibility;
     public string VisibilityTitle => VisibilityInfo.Title(Visibility);
-    public string VisibilityExplanation => VisibilityInfo.Explanation(Visibility);
-    partial void OnVisibilityChanged(VisibilityLevel value)
+    public string VisibilityExplanation => Visibility == VisibilityLevel.None ? $"{VisibilityInfo.Explanation(Visibility)} {Capture.ReadinessText}" : VisibilityInfo.Explanation(Visibility);
+    public string CoverageLimitations => Capture.Limitations;
+
+    private void RaiseCoverage()
     {
+        OnPropertyChanged(nameof(Visibility));
         OnPropertyChanged(nameof(VisibilityTitle));
         OnPropertyChanged(nameof(VisibilityExplanation));
+        OnPropertyChanged(nameof(CoverageLimitations));
     }
 
     public string ModeLabel => IsExpert ? "Expert mode" : "Simple mode";
+
+    partial void OnSelectedNavChanged(NavItem? oldValue, NavItem newValue) => UpdateActive(oldValue, newValue);
+
+    private static void UpdateActive(NavItem? oldValue, NavItem? newValue)
+    {
+        if (oldValue?.Page is IActivatable o) o.IsActive = false;
+        if (newValue?.Page is IActivatable n) n.IsActive = true;
+    }
+
+    private void ShowPacket(long number)
+    {
+        SelectedNav = _packetsNav;
+        Notice = _packets.GoTo(number) ? null : $"Packet {number} is no longer in the in-memory buffer.";
+    }
+
+    [RelayCommand] private void DismissNotice() => Notice = null;
 
     partial void OnIsExpertChanged(bool value)
     {
@@ -67,9 +107,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnIsDarkChanged(bool value)
     {
-        _settings.Current.Theme = value ? AppTheme.Dark : AppTheme.Light;
-        _settings.Save();
-        _theme.Apply(_settings.Current.Theme);
+        var theme = value ? AppTheme.Dark : AppTheme.Light;
+        if (_settings.Current.Theme != theme)
+        {
+            _settings.Current.Theme = theme;
+            _settings.Save();
+        }
+        _theme.Apply(theme);
     }
 
     [RelayCommand] private void ToggleMode() => IsExpert = !IsExpert;

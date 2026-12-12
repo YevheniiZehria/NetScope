@@ -60,10 +60,34 @@
             <materialDesign:Card DockPanel.Dock="Top" Margin="20,12,20,0" Padding="14,10" AutomationProperties.Name="Monitoring coverage">
                 <DockPanel>
                     <materialDesign:PackIcon Kind="EyeOutline" Width="22" Height="22" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" DataContext="{Binding Capture}">
+                        <TextBlock Text="{Binding StateText}" VerticalAlignment="Center" Margin="0,0,10,0" Opacity="0.8" />
+                        <Button Command="{Binding StartCommand}" ToolTip="Start capturing on the selected adapter" Margin="0,0,6,0"
+                                Visibility="{Binding IsRunning, Converter={StaticResource InverseBoolToVis}}" AutomationProperties.Name="Start capture">
+                            <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Play" Margin="0,0,4,0" /><TextBlock Text="Start capture" /></StackPanel>
+                        </Button>
+                        <Button Command="{Binding TogglePauseCommand}" Content="{Binding PauseLabel}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,6,0"
+                                Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" />
+                        <Button Command="{Binding StopCommand}" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="Stop capture">
+                            <StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Stop" Margin="0,0,4,0" /><TextBlock Text="Stop" /></StackPanel>
+                        </Button>
+                    </StackPanel>
                     <StackPanel>
                         <TextBlock><Run Text="Monitoring coverage: " Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}" /><Run Text="{Binding VisibilityTitle, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
                         <TextBlock Text="{Binding VisibilityExplanation}" TextWrapping="Wrap" Opacity="0.75" FontSize="13" />
+                        <TextBlock Text="{Binding CoverageLimitations}" TextWrapping="Wrap" FontSize="13" Foreground="#E8A317"
+                                   Visibility="{Binding CoverageLimitations, Converter={StaticResource NullToVis}}" />
+                        <TextBlock Text="{Binding Capture.ErrorText}" TextWrapping="Wrap" FontSize="13" Foreground="#E04F4F"
+                                   Visibility="{Binding Capture.ErrorText, Converter={StaticResource NullToVis}}" />
                     </StackPanel>
+                </DockPanel>
+            </materialDesign:Card>
+
+            <materialDesign:Card DockPanel.Dock="Top" Margin="20,8,20,0" Padding="12,6" Visibility="{Binding Notice, Converter={StaticResource NullToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="OK" Command="{Binding DismissNoticeCommand}" Style="{StaticResource MaterialDesignFlatButton}" />
+                    <TextBlock Text="{Binding Notice}" VerticalAlignment="Center" TextWrapping="Wrap" />
                 </DockPanel>
             </materialDesign:Card>
 

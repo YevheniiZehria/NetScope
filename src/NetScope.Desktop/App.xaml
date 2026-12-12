@@ -18,11 +18,35 @@
             <c:CheckStatusToIconConverter x:Key="StatusIcon" />
             <c:NullToVisibilityConverter x:Key="NullToVis" />
             <c:InverseBoolConverter x:Key="InverseBool" />
+            <c:SeverityToBrushConverter x:Key="SeverityBrush" />
+            <c:ProtocolToBrushConverter x:Key="ProtocolBrush" />
+            <c:BytesConverter x:Key="Bytes" />
+            <c:DeviceTypeToIconConverter x:Key="DeviceTypeIcon" />
+            <c:DeviceTypeToTextConverter x:Key="DeviceTypeText" />
+            <c:ProcessIconConverter x:Key="ProcessIcon" />
+            <c:EnumEqualsConverter x:Key="EnumEquals" />
+            <c:CountToVisibilityConverter x:Key="CountToVis" />
+
+            <Style x:Key="SectionTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Margin" Value="0,0,0,6" />
+            </Style>
+            <Style x:Key="Hint" TargetType="TextBlock">
+                <Setter Property="Opacity" Value="0.72" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="Mono" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Consolas" />
+            </Style>
 
             <DataTemplate DataType="{x:Type vm:OverviewViewModel}"><v:OverviewView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:DevicesViewModel}"><v:DevicesView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:ComingSoonViewModel}"><v:ComingSoonView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PacketsViewModel}"><v:PacketsView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ConnectionsViewModel}"><v:ConnectionsView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AnalyticsViewModel}"><v:AnalyticsView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SecurityViewModel}"><v:SecurityView /></DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

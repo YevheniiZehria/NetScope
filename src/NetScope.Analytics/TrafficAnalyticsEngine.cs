@@ -366,7 +366,7 @@ public sealed class TrafficAnalyticsEngine : ITrafficAnalytics, IDisposable
 
     public static string TransportName(PacketRecord p) => p.Details.IpProtocol switch
     {
-        6 => "TCP", 17 => "UDP", 1 => "ICMP", 58 => "ICMPv6", 0 when p.Details.Arp is not null => "ARP (no transport)", 0 => "None", var x => $"IP proto {x}",
+        6 => "TCP", 17 => "UDP", 1 => "ICMP", 58 => "ICMPv6", 2 => "IGMP", 47 => "GRE", 50 => "ESP", 0 when p.Details.Arp is not null => "ARP (no transport)", 0 => "None", var x => $"IP proto {x}",
     };
 
     public static string ApplicationName(PacketRecord p) => p.TopProtocol switch
@@ -377,8 +377,23 @@ public sealed class TrafficAnalyticsEngine : ITrafficAnalytics, IDisposable
             {
                 ProtocolKind.Tls => "TLS", ProtocolKind.Mdns => "mDNS", _ => p.TopProtocol.ToString().ToUpperInvariant(),
             },
-        _ => "Other",
+        _ => WellKnownPort(p.Details.SrcPort, p.Details.DstPort) ?? "Other",
     };
+
+    private static string? WellKnownPort(int src, int dst)
+    {
+        foreach (int port in (ReadOnlySpan<int>)[Math.Min(src, dst), Math.Max(src, dst)])
+        {
+            string? name = port switch
+            {
+                500 or 4500 => "IPsec", 1194 => "OpenVPN", 51820 => "WireGuard", 3478 or 3479 or 19302 => "STUN", 5060 or 5061 => "SIP",
+                993 or 143 => "IMAP", 995 or 110 => "POP3", 587 or 465 or 25 => "SMTP", 389 or 636 => "LDAP", 88 => "Kerberos", 1900 => "SSDP",
+                _ => null,
+            };
+            if (name is not null) return name;
+        }
+        return null;
+    }
 
     public void Dispose() => _timer?.Dispose();
 }
