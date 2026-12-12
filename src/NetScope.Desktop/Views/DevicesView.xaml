@@ -1,0 +1,89 @@
+<UserControl x:Class="NetScope.Desktop.Views.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <DockPanel>
+        <materialDesign:Card DockPanel.Dock="Top" Padding="16" Margin="0,0,0,12">
+            <StackPanel>
+                <DockPanel>
+                    <materialDesign:PackIcon Kind="Devices" Width="32" Height="32" Margin="0,0,14,0" VerticalAlignment="Center" Foreground="{DynamicResource MaterialDesign.Brush.Primary}" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0"
+                                Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
+                        <Button Command="{Binding ScanCommand}" AutomationProperties.Name="Scan network">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Radar" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Scan network" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Devices on your network" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Opacity="0.85" />
+                    </StackPanel>
+                </DockPanel>
+
+                <ProgressBar Value="{Binding Progress}" Maximum="100" Height="4" Margin="0,12,0,0"
+                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
+
+                <DockPanel Margin="0,12,0,0">
+                    <ComboBox DockPanel.Dock="Left" Width="280" Margin="0,0,12,0" ItemsSource="{Binding Adapters}" SelectedItem="{Binding SelectedAdapter}"
+                              DisplayMemberPath="Name" IsEnabled="{Binding IsScanning, Converter={StaticResource InverseBool}}"
+                              materialDesign:HintAssist.Hint="Network adapter" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              AutomationProperties.Name="Network adapter" />
+                    <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Filter by IP, name, MAC or type"
+                             materialDesign:TextFieldAssist.HasClearButton="True" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             AutomationProperties.Name="Filter devices" />
+                </DockPanel>
+            </StackPanel>
+        </materialDesign:Card>
+
+        <materialDesign:Card Padding="8">
+            <DataGrid ItemsSource="{Binding DevicesView}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                      HeadersVisibility="Column" SelectionMode="Single" AutomationProperties.Name="Discovered devices">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Status" SortMemberPath="IsOnline">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse x:Name="Dot" Width="10" Height="10" Fill="#2EB872" Margin="0,0,6,0" />
+                                    <TextBlock x:Name="Txt" Text="Online" />
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsOnline}" Value="False">
+                                        <Setter TargetName="Dot" Property="Fill" Value="Gray" />
+                                        <Setter TargetName="Txt" Property="Text" Value="Offline" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="IP address" Binding="{Binding IpAddress}" />
+                    <DataGridTextColumn Header="Hostname" Binding="{Binding Hostname, TargetNullValue=—}" Width="*" />
+                    <DataGridTextColumn Header="MAC address" Binding="{Binding MacAddress, TargetNullValue=—}" FontFamily="Consolas" />
+                    <DataGridTemplateColumn Header="Type" SortMemberPath="DeviceType">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon x:Name="Ic" Kind="Devices" Margin="0,0,6,0" />
+                                    <TextBlock x:Name="Txt" Text="Device" />
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding DeviceType}" Value="Gateway">
+                                        <Setter TargetName="Ic" Property="Kind" Value="Router" />
+                                        <Setter TargetName="Txt" Property="Text" Value="Router / gateway" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding DeviceType}" Value="LocalHost">
+                                        <Setter TargetName="Ic" Property="Kind" Value="Monitor" />
+                                        <Setter TargetName="Txt" Property="Text" Value="This computer" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Latency" Binding="{Binding ResponseTimeMs, StringFormat={}{0} ms, TargetNullValue=—}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </materialDesign:Card>
+    </DockPanel>
+</UserControl>

@@ -21,3 +21,5 @@ public enum UiMode { Simple, Expert }
 public enum AppTheme { Dark, Light }
 
 public enum CheckStatus { Ok, Warning, Unavailable }
+
+public enum DeviceType { Endpoint, Gateway, LocalHost }

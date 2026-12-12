@@ -14,7 +14,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly ISettingsStore _settings;
     private readonly ThemeService _theme;
 
-    public MainViewModel(ISettingsStore settings, ThemeService theme, OverviewViewModel overview, SettingsViewModel settingsPage, CompatibilityViewModel compat)
+    public MainViewModel(ISettingsStore settings, ThemeService theme, OverviewViewModel overview, SettingsViewModel settingsPage, CompatibilityViewModel compat, DevicesViewModel devices)
     {
         _settings = settings;
         _theme = theme;
@@ -25,7 +25,7 @@ public sealed partial class MainViewModel : ObservableObject
         NavItems =
         [
             new("Overview", PackIconKind.ViewDashboard, overview),
-            new("Devices", PackIconKind.Devices, new ComingSoonViewModel("Devices", 4, "Lists every device seen on your network with its name, manufacturer, addresses and data usage.")),
+            new("Devices", PackIconKind.Devices, devices),
             new("Live Packets", PackIconKind.FormatListBulleted, new ComingSoonViewModel("Live Packets", 3, "A live, filterable table of captured packets with a protocol tree and hex view.")),
             new("Connections", PackIconKind.TransitConnectionVariant, new ComingSoonViewModel("Connections", 5, "Active conversations between devices and remote servers, and whether they are encrypted.")),
             new("Traffic Analytics", PackIconKind.ChartLine, new ComingSoonViewModel("Traffic Analytics", 5, "Bandwidth over time, upload vs download, protocol mix and top talkers.")),

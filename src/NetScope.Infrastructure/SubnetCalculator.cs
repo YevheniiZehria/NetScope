@@ -13,6 +13,14 @@ public sealed record Ipv4Subnet(IPAddress Network, int PrefixLength, IPAddress B
         uint mask = SubnetCalculator.Mask(PrefixLength);
         return (SubnetCalculator.ToUInt(address) & mask) == SubnetCalculator.ToUInt(Network);
     }
+
+    /// <summary>Usable host addresses (excludes network/broadcast except for /31 and /32).</summary>
+    public IEnumerable<IPAddress> EnumerateHosts()
+    {
+        uint first = SubnetCalculator.ToUInt(Network), last = SubnetCalculator.ToUInt(Broadcast);
+        if (PrefixLength < 31) { first++; last--; }
+        for (ulong v = first; v <= last; v++) yield return SubnetCalculator.FromUInt((uint)v);
+    }
 }
 
 public static class SubnetCalculator

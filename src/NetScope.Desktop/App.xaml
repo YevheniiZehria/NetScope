@@ -17,8 +17,10 @@
             <c:CheckStatusToBrushConverter x:Key="StatusBrush" />
             <c:CheckStatusToIconConverter x:Key="StatusIcon" />
             <c:NullToVisibilityConverter x:Key="NullToVis" />
+            <c:InverseBoolConverter x:Key="InverseBool" />
 
             <DataTemplate DataType="{x:Type vm:OverviewViewModel}"><v:OverviewView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DevicesViewModel}"><v:DevicesView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:ComingSoonViewModel}"><v:ComingSoonView /></DataTemplate>
         </ResourceDictionary>

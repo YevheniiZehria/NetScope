@@ -31,3 +31,13 @@ public interface ISettingsStore
     void Save();
     event EventHandler? Changed;
 }
+
+public interface IDeviceDiscoveryService
+{
+    /// <summary>Raised (on a worker thread) each time a device is found or updated during a scan.</summary>
+    event EventHandler<DiscoveredDevice>? DeviceDiscovered;
+    IReadOnlyCollection<DiscoveredDevice> Devices { get; }
+    Task<IReadOnlyList<DiscoveredDevice>> ScanSubnetAsync(NetworkAdapterInfo adapter, IProgress<double>? progress, CancellationToken ct = default);
+    /// <summary>Rescans the last scanned adapter; devices no longer responding are marked offline.</summary>
+    Task RefreshAsync(IProgress<double>? progress, CancellationToken ct = default);
+}

@@ -38,8 +38,19 @@ public sealed partial class OnboardingViewModel(ISettingsStore settings, INetwor
 
     public event EventHandler? Finished;
 
+    private bool _subscribed;
+
     partial void OnStepChanged(int value)
     {
+        if (!_subscribed)
+        {
+            // The check started on step 3 may still be running; refresh the summary when it completes.
+            _subscribed = true;
+            Compatibility.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(CompatibilityViewModel.Report) && Step == 4) BuildSources();
+            };
+        }
         if (value == 2 && Adapters.Count == 0)
             foreach (var a in adapters.GetAdapters().Where(a => a.IsUp)) Adapters.Add(a);
         if (value == 3 && Compatibility.Report is null)

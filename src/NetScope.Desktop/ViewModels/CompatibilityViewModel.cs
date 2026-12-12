@@ -45,6 +45,12 @@ public sealed partial class CompatibilityViewModel(ISystemDiagnostics diagnostic
     [RelayCommand]
     private void CopyReport()
     {
-        if (Report is not null) Clipboard.SetText(Report.ToText());
+        if (Report is null) return;
+        try { Clipboard.SetText(Report.ToText()); }
+        catch (System.Runtime.InteropServices.COMException ex)
+        {
+            Log.Warning(ex, "Clipboard unavailable");
+            Summary = "Could not copy the report: the clipboard is in use by another program. Try again.";
+        }
     }
 }

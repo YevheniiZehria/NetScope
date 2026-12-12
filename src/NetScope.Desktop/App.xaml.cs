@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NetScope.Application;
 using NetScope.Desktop.ViewModels;
+using NetScope.DeviceDiscovery;
 using NetScope.Desktop.Views;
 using NetScope.Infrastructure;
 using Serilog;
@@ -33,10 +34,12 @@ public partial class App : System.Windows.Application
                 s.AddSingleton<ISettingsStore>(_ => new JsonSettingsStore(AppPaths.Settings));
                 s.AddSingleton<INetworkAdapterService, NetworkAdapterService>();
                 s.AddSingleton<ISystemDiagnostics, SystemDiagnostics>();
+                s.AddSingleton<IDeviceDiscoveryService, LocalNetworkDiscoveryService>();
                 s.AddSingleton<ThemeService>();
                 s.AddSingleton<CompatibilityViewModel>();
                 s.AddSingleton<OverviewViewModel>();
                 s.AddSingleton<SettingsViewModel>();
+                s.AddSingleton<DevicesViewModel>();
                 s.AddSingleton<MainViewModel>();
                 s.AddTransient<OnboardingViewModel>();
             })
