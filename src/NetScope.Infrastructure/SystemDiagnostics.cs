@@ -13,6 +13,8 @@ public sealed class SystemDiagnostics(INetworkAdapterService adapters) : ISystem
 {
     private static readonly string NpcapDir = Path.Combine(Environment.SystemDirectory, "Npcap");
 
+    public CompatibilityReport? LastReport { get; private set; }
+
     public Task<CompatibilityReport> RunAsync(CancellationToken ct = default) => Task.Run(() =>
     {
         var checks = new List<CompatibilityCheck>();
@@ -33,7 +35,7 @@ public sealed class SystemDiagnostics(INetworkAdapterService adapters) : ISystem
         checks.Add(CheckFirewall());
         checks.Add(CheckHotspot(nics));
 
-        return new CompatibilityReport(DateTimeOffset.Now, checks);
+        return LastReport = new CompatibilityReport(DateTimeOffset.Now, checks);
     }, ct);
 
     private static CompatibilityCheck CheckWindows()

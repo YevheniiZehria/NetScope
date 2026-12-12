@@ -5,12 +5,13 @@ namespace NetScope.DeviceDiscovery;
 
 public static class DeviceFilter
 {
-    /// <summary>Case-insensitive substring match on IP, hostname, MAC, vendor and type. Empty filter matches all.</summary>
+    /// <summary>Case-insensitive substring match on IP, names, MAC, vendor, OS and type. Empty filter matches all.</summary>
     public static bool Matches(DiscoveredDevice d, string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return true;
         text = text.Trim();
-        return Has(d.IpAddress) || Has(d.Hostname) || Has(d.MacAddress) || Has(d.Vendor) || Has(d.DeviceType.ToString());
+        return Has(d.IpAddress) || Has(d.Hostname) || Has(d.CustomName) || Has(d.MacAddress) || Has(d.Vendor)
+               || Has(d.OsGuess) || Has(d.DeviceType.ToString()) || Has(d.Notes);
         bool Has(string? s) => s?.Contains(text, StringComparison.OrdinalIgnoreCase) == true;
     }
 
