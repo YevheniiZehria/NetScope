@@ -7,4 +7,5 @@ public static class AppPaths
     public static string Logs => Path.Combine(Root, "logs");
     public static string Captures => Path.Combine(Root, "captures");
     public static string Database => Path.Combine(Root, "netscope.db");
+    public static string OuiOverride => Path.Combine(Root, "oui.txt.gz");
 }
